@@ -1,0 +1,10 @@
+hypothesis,role,rule,cells_ci_excluding_0,cells_point_in_direction,verdict,estimate,ci_low,ci_high
+H1,verdict,> 0 in >= 5 of 6 cells,6.0,6.0,supported,,,
+H2,verdict,> 0 in >= 5 of 6 cells,5.0,6.0,supported,,,
+H3,verdict,< 0 in >= 3 of 4 cells,4.0,4.0,supported,,,
+"H1 (original, Delta)",exploratory (original wording),> 0 in >= 5 of 6 cells,6.0,6.0,supported,,,
+"H2 (original, Delta)",exploratory (original wording),> 0 in >= 5 of 6 cells,3.0,3.0,not supported,,,
+"H3 (original, Delta)",exploratory (original wording),< 0 in >= 3 of 4 cells,3.0,3.0,supported,,,
+H4,verdict,"Spearman(G, s^S_3) - Spearman(G, s^H_3) > 0, CI excluding 0",,,not supported,-0.06711767647009265,-0.1920580773361394,0.057085466122749014
+H4 (paper s^H_3),sensitivity,as H4 with the paper baseline,,,not supported,-0.07039210004260849,-0.1950944096812759,0.05461339545850463
+"H4 (original, Delta)",exploratory (original wording),"Spearman(G, s^S_3) - Spearman(G, s^H_3) > 0, CI excluding 0",,,supported,0.6800720761343364,0.6356706588669876,0.7240084968023969

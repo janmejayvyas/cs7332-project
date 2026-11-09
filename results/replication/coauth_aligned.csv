@@ -1,0 +1,2 @@
+k,dataset,labels,rel_auc_pr_with,rel_auc_pr_without,gain
+3,coauth-dblp,2022 repository,2.5451068322297514,2.591613356179977,-0.046506523950225365

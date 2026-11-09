@@ -1,0 +1,8 @@
+check,value,of
+cutoff8_counts_equal_replication,21,21
+cutoff8_rows_equal_robustness,21,21
+cutoff8_family_equals_robustness,72,72
+family_tests_cutoff_8,68,72
+family_tests_cutoff_10,68,72
+family_tests_cutoff_12,68,72
+family_tests_cutoff_none,63,67

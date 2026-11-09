@@ -1,0 +1,8 @@
+check,value,of
+table1_equal_paper,120,120
+scores_equal_authors,552,552
+closed_sets_equal_authors,72,72
+training_complexes_equal_authors,70,70
+training_scores_equal_authors,208,208
+linkpred_baseline_equal_authors,48,48
+linkpred_auc_within_0.001_of_authors,46,48

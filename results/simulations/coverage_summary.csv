@@ -1,0 +1,17 @@
+version,statistic,value
+primary,rows,286.0
+primary,rows_with_ratio,277.0
+primary,se_ratio_median,1.8492154036640243
+primary,se_ratio_q25,1.6788065560595968
+primary,se_ratio_q75,2.07577091492253
+primary,se_ratio_max_null,2.0642218651735287
+primary,coverage_median,1.0
+primary,rows_coverage_below_0.93,40.0
+eligible,rows,238.0
+eligible,rows_with_ratio,238.0
+eligible,se_ratio_median,1.942368423074206
+eligible,se_ratio_q25,1.7812469996107638
+eligible,se_ratio_q75,2.268728683176703
+eligible,se_ratio_max_null,3.1804176919186187
+eligible,coverage_median,1.0
+eligible,rows_coverage_below_0.93,1.0

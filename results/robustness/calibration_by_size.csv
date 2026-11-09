@@ -1,0 +1,37 @@
+test,m,n_tests,rejection_rate
+label_shuffle,3,125,0.064
+label_shuffle,4,125,0.04
+label_shuffle,5,113,0.008849557522123894
+label_shuffle,6,100,0.01
+label_shuffle,7,69,0.0
+label_shuffle,8,46,0.0
+label_shuffle contact,3,125,0.072
+label_shuffle contact,4,125,0.08
+label_shuffle contact,5,125,0.016
+label_shuffle contact,6,89,0.011235955056179775
+label_shuffle contact,7,26,0.0
+label_shuffle contact,8,2,0.0
+label_shuffle all,3,200,0.065
+label_shuffle all,4,200,0.055
+label_shuffle all,5,188,0.010638297872340425
+label_shuffle all,6,142,0.007042253521126761
+label_shuffle all,7,76,0.0
+label_shuffle all,8,46,0.0
+fisher,3,125,0.464
+fisher,4,125,0.248
+fisher,5,113,0.04424778761061947
+fisher,6,100,0.01
+fisher,7,69,0.0
+fisher,8,46,0.0
+fisher contact,3,125,0.44
+fisher contact,4,125,0.344
+fisher contact,5,125,0.096
+fisher contact,6,89,0.011235955056179775
+fisher contact,7,26,0.0
+fisher contact,8,2,0.0
+fisher all,3,200,0.46
+fisher all,4,200,0.28
+fisher all,5,188,0.06382978723404255
+fisher all,6,142,0.007042253521126761
+fisher all,7,76,0.0
+fisher all,8,46,0.0

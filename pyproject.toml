@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homophily"
+version = "1.0"
+description = "Reproduction and extensions of Sarker, Northrup & Jadbabaie (2024)"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["homophily"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

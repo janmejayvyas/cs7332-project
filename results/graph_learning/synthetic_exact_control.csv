@@ -1,0 +1,5 @@
+check,groups,n_mismatch
+all,4320,0
+GCN,1440,0
+HGNN-edge,1440,0
+MLP,1440,0

@@ -1,0 +1,28 @@
+dataset,source_check,m,score_10,score_12,score_8,score_none,verdict_10,verdict_12,verdict_8,verdict_none
+bills-house,approx,3,1.109821365814881,1.109821365814881,1.0774256988374162,1.109821365814881,approx source,approx source,approx source,approx source
+bills-house,approx,4,0.989854026714672,0.989854026714672,0.9954969725811434,0.989854026714672,approx source,approx source,approx source,approx source
+bills-house,approx,5,1.0000124306104872,1.0000124306104872,1.000033531841837,1.0000124306104872,approx source,approx source,approx source,approx source
+bills-senate,approx,3,1.3894173121845843,1.3894173121845843,1.3888786356901814,1.3894173121845843,approx source,approx source,approx source,approx source
+bills-senate,approx,4,0.928905868855324,0.928905868855324,0.9123061717991764,0.928905868855324,approx source,approx source,approx source,approx source
+bills-senate,approx,5,0.9958177324290556,0.9958177324290556,0.997553302515075,0.9958177324290556,approx source,approx source,approx source,approx source
+cont-high-school,exact,3,5.086786370974933,5.160824992089944,4.58986963724303,3.51817787710208,distinguishable,distinguishable,distinguishable,distinguishable
+cont-high-school,exact,4,0.9160182353382044,0.9804087038861417,0.8576654691440704,,not_distinguishable,not_distinguishable,not_distinguishable,infeasible
+cont-high-school,exact,5,0.9270025494412462,0.9284169011658108,0.9312441499626224,,not_distinguishable,not_distinguishable,not_distinguishable,infeasible
+cont-hospital,exact,3,1.844658612835289,1.8402097703574207,1.8555361828644128,1.841063473933774,distinguishable,distinguishable,distinguishable,distinguishable
+cont-hospital,exact,4,1.3056887909428745,1.28640546056814,1.2835497106794824,1.27660230479756,distinguishable,distinguishable,distinguishable,distinguishable
+cont-hospital,exact,5,0.9723025793699028,0.989330652885169,0.9613694536800744,0.9887078666480692,not_distinguishable,not_distinguishable,not_distinguishable,not_distinguishable
+cont-primary-school,exact,3,3.409565333583566,3.0714598867647886,3.959620865934157,1.3034753946620556,distinguishable,distinguishable,distinguishable,distinguishable
+cont-primary-school,exact,4,1.50540267696225,1.61540601224223,1.2187411635491578,,distinguishable,distinguishable,not_distinguishable,infeasible
+cont-primary-school,exact,5,0.8419995222599003,0.9572282138861644,0.7763335261475888,,not_distinguishable,not_distinguishable,not_distinguishable,infeasible
+cont-workplace-13,exact,3,1.6944449122163907,1.57177879590359,1.8448026168209748,1.0992161331660597,distinguishable,distinguishable,distinguishable,not_distinguishable
+cont-workplace-13,exact,4,0.942538267535771,0.9238555763456768,0.9983442217839772,1.0049277441994713,not_distinguishable,not_distinguishable,not_distinguishable,not_distinguishable
+cont-workplace-13,exact,5,1.0246029354646795,1.0282911121210154,1.0007974805167077,0.9799422766612594,constrained,constrained,constrained,not_distinguishable
+cont-workplace-15,exact,3,2.3185689822940128,2.083825358051468,2.512291122710452,1.1164176047765144,distinguishable,distinguishable,distinguishable,not_distinguishable
+cont-workplace-15,exact,4,0.9430782435413536,0.9812109717689668,0.9049092569256628,0.8366742108952143,not_distinguishable,not_distinguishable,not_distinguishable,distinguishable
+cont-workplace-15,exact,5,0.9576052907034246,0.9663365508327224,0.9393871218769628,,not_distinguishable,not_distinguishable,not_distinguishable,infeasible
+email-Enron,exact,3,0.9733207154617496,0.9743540376661328,0.9820131899917162,0.9972233993973124,not_distinguishable,not_distinguishable,not_distinguishable,not_distinguishable
+email-Enron,exact,4,0.9933572150286734,0.9965756247755304,0.9941519335411784,0.9984909679492492,constrained,constrained,constrained,constrained
+email-Enron,exact,5,0.9996429014570506,0.9999999726277272,0.9990808967319036,0.9998493976761504,constrained,constrained,constrained,constrained
+hosp-DAWN,exact,3,2.676326433646961,2.362226695266649,3.022084759677455,1.97119249541712,distinguishable,distinguishable,distinguishable,distinguishable
+hosp-DAWN,exact,4,1.2486198165183329,1.1914983902782912,1.2982769000625227,1.0809677505386184,not_distinguishable,not_distinguishable,not_distinguishable,not_distinguishable
+hosp-DAWN,exact,5,0.9474434617261984,0.9461624536872092,0.9488084412953642,0.9432533426459392,not_distinguishable,not_distinguishable,not_distinguishable,not_distinguishable
