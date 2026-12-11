@@ -17,10 +17,13 @@ uses S2's alpha). Pass rules, fixed in advance:
   is below it (raw strength over-attributes the effect).
 
 Real data: the five contact networks, closed triangles of the full event list (8-node cutoff),
-strata by the weakest external tie (primary), the mean external tie and the weakest raw tie.
+strata by the weakest external tie (primary), the mean external tie and the weakest raw tie. The
+two external stratifiers are the result; the raw one counts the triangle's own meetings and
+over-adjusts, so it is kept in shares_all.csv only as a comparison.
 
-A coverage check reruns S0 and S1 on 1,000 further graphs, because a 90% gate on 100 graphs is
-itself noisy (about 2.4 points of binomial SE at 94% coverage).
+The first planned check used 100 graphs, and S1 reached 88% against the 90% gate. The coverage check
+on 1,000 further graphs (S0 and S1, 94% for S1) was added after that miss, because a 90% gate on 100
+graphs is itself noisy (about 2.4 points of binomial SE at 94% coverage).
 
 Seeds: default_rng([20261103, 7, namespace, graph, stream]), namespace 0 for the experiment, 1 for
 calibration and 2 for the coverage check. Writes results/tie_strength/: synthetic_graphs.csv,

@@ -52,22 +52,31 @@ node-jackknife interval and the attainable range given the counts, and apply ver
   every computable score there is pinned near 1. 13 are not distinguishable, 6 not computable.
 - Reading any score ≠ 1 as homophily, as the paper does, gives **80% false alarms** in the paper's
   model without an effect; the verdict rules give 0.08%. Fisher's exact test rejects 46% of pure-noise
-  size-3 tests on real structures, because it treats overlapping groups as independent.
+  size-3 tests on real structures, because it treats overlapping groups as independent. On the
+  contact networks the label shuffle rejects 7-8% of pure-noise tests at sizes 3 and 4 (125 tests
+  each, so within Monte Carlo error of the nominal 5%).
 - At size 2, cont-hospital's pairwise anti-homophily (0.915), half of the paper's Fig. 5 example, is
   not distinguishable (p = 0.066).
-- The log odds ratio removes the score's 1/π ceiling: clicks-trivago, "constrained" at 0.988, is
-  strongly anti-homophilous on the odds scale (log r = −0.50 [−0.54, −0.46]).
+- The log odds ratio log r is the log of [odds same-class among filled] / [odds same-class among all
+  candidates]. For clicks-trivago size 3, log r = −0.50 [−0.54, −0.46] (jackknife interval, a measure of
+  precision; bounded below at −0.59 by the counts), but the label shuffle can't distinguish it from
+  chance (p = 0.64). Given the counts, s^S and log r are monotone functions of the same quantity, so
+  the scale changes appearance, not evidence. The verdict stays "constrained".
 
 ### Stable: a property of the system, or of the observation? ([stability notebook](notebooks/stability.ipynb))
 
 We rebuild the complexes of the seven datasets whose timestamped files reproduce the scored data
 exactly, in time windows and with different cutoffs on interaction size.
-- **The direction holds**: every size-3 score keeps its side of 1 in four disjoint windows, and every
-  contact network and hosp-DAWN stays above 1 at every cutoff.
+- **The direction mostly holds**: every size-3 score keeps its side of 1 in at least three of four
+  disjoint windows (all four in seven of nine, the two bills included), and every contact network and hosp-DAWN stays above 1
+  at every cutoff. At size 4, cont-primary-school reverses: 1.22 overall, 0.83-0.86 in every window.
 - **The magnitude does not**: s^S_3 grows with the length of the recording in four contact networks
   (cont-high-school 1.47 at 20% of the time span, 4.59 at 100%), mostly because the baseline falls as
   the contact graph fills in. Without the paper's 8-node cutoff, cont-primary-school falls from 3.96 to
-  1.30 and both workplace networks lose their verdict.
+  1.30 and both workplace networks lose their size-3 verdict. Verdicts change in both directions:
+  cont-workplace-15's size 4 becomes distinguishable (0.84) without a cutoff, and cont-primary-school's
+  size 4 at cutoffs 10 and 12 (1.51, 1.62 against 1.22). Without a cutoff five cells are infeasible
+  (sizes 4-5 of cont-high-school and cont-primary-school, size 5 of cont-workplace-15).
 
 ### Specific: about class, or about tie strength? ([tie-strength notebook](notebooks/tie_strength.ipynb))
 
@@ -76,19 +85,25 @@ exactly, in time windows and with different cutoffs on interaction size.
 - In real data, triangles fill more often when their pairs meet often, and same-class pairs meet more.
   Holding tie strength fixed (Mantel-Haenszel within strength deciles), **part but not all** of the
   same-class effect remains in all five contact networks: 0.37-0.77 of the log odds ratio with the
-  weakest external tie, 0.12-0.85 across stratifiers. The method passes 3 of 4 synthetic checks (the
-  fourth by 88% against a 90% gate; 94% on 1,000 more graphs).
+  weakest external tie, 0.42-0.85 with the mean external tie. The method passes 3 of 4 synthetic
+  checks: the first planned check, on 100 graphs, missed the fourth (88% against a 90% gate), and the
+  1,000-graph check (94%) was added after that miss.
 
 ### Useful: does the score tell you where groups help prediction? ([graph-learning notebook](notebooks/graph_learning.ipynb))
 
-- **Fig. 6 reproduces but is fragile**: r = 0.416 between |log s^S_k| and the link-prediction gain from
-  labels, but Spearman p = 0.14, Kendall p = 0.17, and r = 0.24 without one of 23 cells.
-- In node classification, triangles help a lot on dense contact networks (HGNN − HGNN-edge = 0.32-0.69
+- **Fig. 6 reproduces, but is carried by group size**: r = 0.416 between |log s^S_k| and the
+  link-prediction gain from labels, but both fall with group size k. Within size, r = 0.30, −0.20, 0.34
+  (k = 3, 4, 5; p = 0.40, 0.67, 0.50); given size, r = 0.24 (p = 0.30); on dataset means, r = 0.27
+  (p = 0.45, n = 10); a bootstrap over datasets puts the pooled r in [0.14, 0.77]. Also Spearman
+  p = 0.14, Kendall p = 0.17, and r = 0.24 without one of 23 cells.
+- In node classification, triangles help a lot on the three densest contact networks (HGNN − HGNN-edge = 0.32-0.69
   macro-F1), but **tie-strength edge weights recover the same gain** (recovery 0.9-2.0). In synthetic
   data where only triangle homophily varies, its effect (≤ 0.02 accuracy) is small next to the choice
   of architecture (±0.09).
-- Across datasets the gains correlate with s^S_3 and s^H_3 alike (0.88 and 0.93, not distinguishable
-  at n = 8).
+- Across datasets the gains correlate about equally with s^S_3 and s^H_3 (0.88 and 0.93); with 8
+  datasets the two can't be told apart.
+- Limitation: HGNN is tuned over twice as many settings as the other models (8 against 4, its triangle
+  weight included).
 
 ## Claims
 
@@ -101,16 +116,16 @@ From `results/claims.csv` (written by `scripts/claims.py`).
 | C3 | Hypergraph homophily is largely explained by dyadic homophily (Fig. 2) | confirmed | R² (sizes 3-6) 0.795/0.656/0.568/0.489 on the published 16, 0.838/0.704/0.637/0.587 on our 12 |
 | C4a | Simplicial scores are not significantly correlated with the dyadic score or across consecutive sizes, all four panels (Fig. 4) | refuted | 5 → 6: r = 0.74 (p = 0.0010); 2 → 3, 3 → 4, 4 → 5: r = −0.03, 0.10, −0.39 (p = 0.90, 0.72, 0.14) |
 | C4b | The 5 → 6 panel is not significant even when outliers are removed (Fig. 4) | confirmed | without cont-primary-school: r = 0.39 (p = 0.15); 7 of 12 scores constrained by counts at size 5, 12 of 12 at size 6 |
-| C5a | Triadic anti-homophily in clicks-trivago (Section 2.3) | constrained | s^S_3 = 0.988 in [0.985, 1.019], shuffle p = 0.64; log odds ratio −0.50 [−0.54, −0.46], near its minimum −0.59 |
+| C5a | Triadic anti-homophily in clicks-trivago (Section 2.3) | constrained | s^S_3 = 0.988 in [0.985, 1.019]; log r = −0.50 [−0.54, −0.46] (jackknife interval, a measure of precision; bounded below at −0.59 by the counts), but the label shuffle can't distinguish it from chance (p = 0.64); s^S and log r are monotone functions of the same quantity, so the scale changes appearance, not evidence |
 | C5b | Triadic anti-homophily in email-Enron (Section 2.3) | not distinguishable | s^S_3 = 0.982, q = 1.00 |
 | C5c | Triadic anti-homophily in coauth-dblp (Section 2.3) | confirmed (provisional) | s^S_3 = 0.991, q = 0.0117, jackknife [0.986, 0.996] |
-| C5d | Triadic anti-homophily in soc-flickr (Section 2.3) | not tested | the published complex is not released; the documented construction gives s^S_3 = 1.65-1.88 on its 5 parts, against the published 0.990 |
+| C5d | Triadic anti-homophily in soc-flickr (Section 2.3) | not tested | The 2022 version of this dataset (10 groups, different construction) gave 1.65–1.88; the PNAS version cannot be checked |
 | C6a | cont-hospital: dyadic anti-homophily (Fig. 5) | not distinguishable | s_2 = 0.915, shuffle p = 0.066 (q = 0.066), jackknife [0.769, 1.062] around the null mean 0.999; Fisher p = 0.006 |
 | C6b | cont-hospital: homophily at sizes 3-4 (Fig. 5) | confirmed | s^S_3 = 1.856, s^S_4 = 1.284, q = 0.0117; on the same side in 4 of 4 windows |
 | C7a | Prop. 1: the hypergraph score errs in both directions (SI) | confirmed | Type I: s^H_3 = 3.573, s^S_3 = 1.000; Type II: s^H_3 = 1.003, s^S_3 = 1.753 |
 | C7b | Prop. 2: the simplicial score exceeds 1 exactly when there is higher-order homophily (SI) | confirmed (provisional) | correct sign in 22 of 22 non-null cells |
-| C8a | Simplicial homophily predicts the gain from node labels in higher-order link prediction, r = 0.415 (Fig. 6) | confirmed | Pearson r = 0.416 (p = 0.048), against 0.053 (p = 0.81) for s^H |
-| C8b | The Fig. 6 effect holds when removing outliers and under Spearman and Kendall correlation | refuted | Spearman p = 0.14, Kendall p = 0.17; without cont-high-school k = 3: r = 0.24 (p = 0.29) |
+| C8a | Simplicial homophily predicts the gain from node labels in higher-order link prediction, r = 0.415 (Fig. 6) | reproduces, but is carried by group size | Pearson r = 0.416 (p = 0.048), against 0.053 (p = 0.81) for s^H; given group size r = 0.24 (p = 0.30) |
+| C8b | The Fig. 6 effect holds when removing outliers and under Spearman and Kendall correlation | refuted | main reason, group size: \|log s^S_k\| and the gain both fall with k; within size 3, 4, 5 r = 0.30, −0.20, 0.34 (p = 0.40, 0.67, 0.50); given size r = 0.24 (p = 0.30); dataset means r = 0.27 (p = 0.45, n = 10); cluster bootstrap over datasets for the pooled r: [0.14, 0.77]; also Spearman p = 0.14, Kendall p = 0.17; without cont-high-school k = 3: r = 0.24 (p = 0.29) |
 | C9 | With pairwise homophily, the hypergraph score on triangles exceeds the simplicial score (Section 2.3) | confirmed | holds in 15 of 15 (published) and 11 of 11 (ours) |
 
 Provisional: coauth-dblp has no timestamped data for a stability check (C5c), and Prop. 2 is tested
@@ -118,12 +133,12 @@ only in the paper's own model, where groups form size by size (C7b).
 
 ## Five recommendations for using the measure
 
-1. **Test it, don't read it.** Compare a score with a label shuffle and give a node-jackknife interval;
+1. **Test it, don't read it.** Compare a score with a label shuffle and give a node-jackknife interval
+   (conservative: about 1.8× the actual spread in simulation);
    never read "score ≠ 1" as homophily, and don't use Fisher's exact test, which ignores that groups
    share people.
 2. **Check the attainable range first.** When nearly all candidates are filled (here at sizes ≥ 5), or
-   nearly all are same-class, the score cannot leave the neighbourhood of 1; report the range, and the
-   log odds ratio when the same-class share is high.
+   nearly all are same-class, the score cannot leave the neighbourhood of 1; report the range.
 3. **Compare datasets at equal observation.** The score's size depends on the length of the recording
    and on the cutoff for large interactions; compare directions, or scores computed on equal windows
    and cutoffs, not raw magnitudes.

@@ -18,10 +18,13 @@ The other three contact networks get the same, so that all five contact networks
 (dataset, size) also gets its candidate overlap, the dependence that Fisher's test ignores.
 
 Log odds ratio: s^S_k cannot exceed 1/pi (pi the same-class share of the candidates) nor 1/f (f the
-filled share). The odds ratio r = [a / (1 - a)] / [pi / (1 - pi)], a = Fc / F, has no 1/pi ceiling;
-s^S = r / (pi r + 1 - pi). For each of the 72 scores: log r with a node-jackknife 95% interval and
-its attainable range, which follows from the score range through the identity (unbounded above
-when pi >= f, below when s_min = 0).
+filled share). log r is the log of [odds same-class among filled] / [odds same-class among all
+candidates], r = [a / (1 - a)] / [pi / (1 - pi)] with a = Fc / F; r has no 1/pi ceiling and
+s^S = r / (pi r + 1 - pi). For each of the 72 scores: log r with a node-jackknife 95% interval (a
+measure of precision) and its attainable range, which follows from the score range through the
+identity (unbounded above when pi >= f, below when s_min = 0). Given the counts, s^S and log r are
+monotone functions of the same quantity, so the scale changes the appearance of a score, not the
+evidence; the verdicts are the shuffle's, on the score scale.
 
 Seeds: default_rng([20261102, dataset index, k]) for the scores (k = 2 for the dyadic ones) and
 default_rng([20261102, 1000 + dataset index, copy]) for the calibration. Units of work are cached in
