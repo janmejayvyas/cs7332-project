@@ -18,7 +18,8 @@ Writes results/replication/: table1.csv, homophily_results.csv (the authors' for
 homophily_results_paper_baseline.csv, counts.csv (N, F, Nc, Fc behind each s^S_k, its attainable
 range and log odds ratio), fig2_fig4_stats.csv, fig4_drop_one.csv, fig5.csv, claim_c9.csv,
 claim_c9_datasets.csv, linkprediction_results.csv, coauth_aligned.csv,
-homophily_results_training.csv, fig6_frame.csv, fig6_stats.csv, and checks.csv (how many of our
+homophily_results_training.csv, fig6_frame.csv, fig6_stats.csv, fig6_confound.csv (Fig. 6 within group
+size, given group size, by dataset and with a bootstrap over datasets), and checks.csv (how many of our
 numbers equal the paper's Table 1 and the authors' result files). Link-prediction cells are cached
 in data/cache/replication/.
 """
@@ -243,6 +244,40 @@ def fig6_stats(frame, aligned_frame):
     return pd.DataFrame(rows)
 
 
+def partial_corr(frame, x, y, by):
+    """Pearson r and p of x and y after removing the mean of each level of `by` from both (the
+    partial correlation given group size); the p-value uses n - 2 - (levels - 1) degrees of freedom."""
+    rx, ry = x - x.groupby(by).transform("mean"), y - y.groupby(by).transform("mean")
+    r = np.corrcoef(rx, ry)[0, 1]
+    df = len(frame) - 1 - by.nunique()
+    t = r * np.sqrt(df / (1 - r * r))
+    return r, 2 * stats.t.sf(abs(t), df)
+
+
+def fig6_confound(frame, draws=10000, seed=20261114):
+    """Fig. 6 against group size: Pearson r within each size k, the partial correlation given k,
+    the correlation of the dataset means, and a percentile interval for the pooled r from a cluster
+    bootstrap that resamples whole datasets (the 23 cells are not independent). Both |log s^S_k| and
+    the gain fall with k, so the pooled r mixes the size effect with any effect within a size."""
+    rows = []
+    for k, g in frame.groupby("k"):
+        r, p = stats.pearsonr(g["abs_log_sS"], g["gain"])
+        rows.append({"statistic": f"within_size_{k}", "r": r, "p": p, "n": len(g)})
+    r, p = partial_corr(frame, frame["abs_log_sS"], frame["gain"], frame["k"])
+    rows.append({"statistic": "partial_given_size", "r": r, "p": p, "n": len(frame)})
+    means = frame.groupby("dataset")[["abs_log_sS", "gain"]].mean()
+    r, p = stats.pearsonr(means["abs_log_sS"], means["gain"])
+    rows.append({"statistic": "dataset_means", "r": r, "p": p, "n": len(means)})
+    rng = np.random.default_rng(seed)
+    by_dataset = {d: g for d, g in frame.groupby("dataset")}
+    names = list(by_dataset)
+    boot = np.array([stats.pearsonr(*pd.concat([by_dataset[names[i]] for i in rng.integers(len(names), size=len(names))])[["abs_log_sS", "gain"]].T.values)[0]
+                     for _ in range(draws)])
+    rows.append({"statistic": "pooled_cluster_bootstrap", "r": stats.pearsonr(frame["abs_log_sS"], frame["gain"])[0], "n": len(frame),
+                 "lo": np.percentile(boot, 2.5), "hi": np.percentile(boot, 97.5), "share_le_0": (boot <= 0).mean()})
+    return pd.DataFrame(rows)
+
+
 # CHECKS AGAINST THE PAPER AND THE AUTHORS' FILES
 
 def agreeing(ours, ref, rel=0.0, abs_=None):
@@ -331,9 +366,11 @@ if __name__ == "__main__":
     aligned_lp = pd.concat([lp[lp["dataset"] != "coauth-dblp"], aligned])
     frame.to_csv(OUT / "fig6_frame.csv", index=False)
     fig6_stats(frame, fig6_frame(aligned_lp, training)).to_csv(OUT / "fig6_stats.csv", index=False)
+    fig6_confound(frame).to_csv(OUT / "fig6_confound.csv", index=False)
 
     check = checks(equal, tr[same])
     check.to_csv(OUT / "checks.csv", index=False)
     print(pd.read_csv(OUT / "fig2_fig4_stats.csv").round(4).to_string())
     print(pd.read_csv(OUT / "fig6_stats.csv").round(4).to_string())
+    print(pd.read_csv(OUT / "fig6_confound.csv").round(4).to_string())
     print(check.to_string())
