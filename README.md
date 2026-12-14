@@ -21,6 +21,8 @@ observed, and two statements of the paper do not hold.
 ## Setup and running
 
 ```bash
+git clone --recursive https://github.com/janmejayvyas/cs7332-project.git   # --recursive fetches the authors' data
+cd cs7332-project
 conda env create -f environment.yml      # Python 3.11, numpy, pandas, scikit-learn, torch, torch-geometric
 conda activate cs7332
 pip install -e .                         # makes the homophily package importable
@@ -28,8 +30,10 @@ python -m ipykernel install --user --name cs7332    # the notebooks run in this 
 ./run_all.sh                             # downloads the data, runs every analysis, the notebooks and the tests
 ```
 
-- **Data.** `scripts/download_data.py` clones the authors' two repositories at pinned commits into
-  `data/raw/` (720 MB, git-ignored); all data, including the authors' published results, come from there.
+- **Data.** The authors' two repositories are git submodules in `data/raw/`, pinned to commits
+  (about 600 MB; see [data/README.md](data/README.md)); all data, including the authors' published
+  results, come from there. If you cloned without `--recursive`, `scripts/download_data.py` runs
+  `git submodule update --init` and checks the commits.
 - **Run time.** About 70 minutes on 32 cores and one A100 GPU: `stability.py` 22 minutes (mostly the
   cutoff analysis), `graph_learning.py` about 20 (7 of them on the GPU, for bills-house and
   coauth-dblp), `robustness.py` 18, `simulations.py` 5, everything else under 2 minutes each. Only
@@ -183,7 +187,9 @@ homophily/      the package
 scripts/        one script per topic, each writing results/<topic>/
   download_data.py  replication.py  simulations.py  robustness.py  stability.py
   tie_strength.py   graph_learning.py  claims.py  figures.py
+  slide_figures.py  slide_style.py   presentation figures from the result CSVs (not part of run_all.sh)
 notebooks/      replication, robustness, stability, tie_strength, graph_learning
-results/        the result CSVs per topic, claims.csv, env.txt and figures/
+results/        the result CSVs per topic, claims.csv, env.txt and figures/ (figures/slides/: presentation figures and captions.md)
+data/           raw/ the authors' two repositories as submodules, cache/ cached units of work; see data/README.md
 tests/          scores on a toy complex, closed sets, bounds, odds ratio, p-values, jackknife, verdicts
 ```

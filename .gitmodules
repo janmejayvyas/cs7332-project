@@ -1,0 +1,6 @@
+[submodule "data/raw/Higher-Order-Homophily-Simplicial-Complexes"]
+	path = data/raw/Higher-Order-Homophily-Simplicial-Complexes
+	url = https://github.com/arnabsarker/Higher-Order-Homophily-Simplicial-Complexes
+[submodule "data/raw/SimplicialHomophily"]
+	path = data/raw/SimplicialHomophily
+	url = https://github.com/arnabsarker/SimplicialHomophily

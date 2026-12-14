@@ -1,8 +1,8 @@
-"""Download the authors' two repositories at pinned commits into data/raw/ and record the software.
+"""Fetch the authors' two repositories (git submodules in data/raw/) and record the software.
 
 - Higher-Order-Homophily-Simplicial-Complexes (PNAS 2024): code, data and published results;
 - SimplicialHomophily (2022): coauth-dblp labels that line up with its events, and soc-flickr.
-Each repository is cloned once and checked out at its commit; a rerun only checks the commit.
+Runs `git submodule update --init` and asserts that each is at its pinned commit.
 Versions of Python, the packages, CUDA and the hardware go to results/env.txt.
 """
 import os
@@ -23,13 +23,9 @@ def git(*args, cwd=None):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
-def fetch(name, commit):
-    """Clone github.com/arnabsarker/<name> into data/raw/<name> at the pinned commit."""
-    path = data.ROOT / "data" / "raw" / name
-    if not path.exists():
-        git("clone", "--quiet", f"https://github.com/arnabsarker/{name}", str(path))
-        git("checkout", "--quiet", commit, cwd=path)
-    head = git("rev-parse", "HEAD", cwd=path)
+def check(name, commit):
+    """Assert that data/raw/<name> is at the pinned commit."""
+    head = git("rev-parse", "HEAD", cwd=data.ROOT / "data" / "raw" / name)
     assert head == commit, f"{name}: HEAD {head} is not the pinned commit {commit}"
     print(f"{name}: {head}")
 
@@ -51,7 +47,7 @@ def write_env():
 
 
 if __name__ == "__main__":
-    (data.ROOT / "data" / "raw").mkdir(parents=True, exist_ok=True)
+    git("submodule", "update", "--init", cwd=data.ROOT)
     for name, commit in REPOS.items():
-        fetch(name, commit)
+        check(name, commit)
     write_env()
