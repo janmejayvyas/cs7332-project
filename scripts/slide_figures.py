@@ -13,6 +13,7 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 from matplotlib.collections import LineCollection, PolyCollection
+from matplotlib.lines import Line2D
 from matplotlib.patches import Polygon, Rectangle
 from scipy import stats
 
@@ -670,69 +671,145 @@ def gnn_synthetic():
 
 
 def gnn_real():
-    """Left: test macro-F1 per dataset and model (mean over 5 splits, range as a bar). Right: triangle gain
-    G = HGNN - HGNN-edge against log s^S_3 and log s^H_3 over 8 datasets (stage 10)."""
+    """Three panels from stage 10. (a) Triangle gain G = HGNN - HGNN-edge per dataset. (b) On the five contact
+    networks, GCN against GCN-tri and GCN-str, with the share of GCN-tri's gain over GCN that GCN-str recovers.
+    (c) G against log s^S_3 and log s^H_3 over the 8 datasets."""
     sel = read("graph_learning/real_selected.csv")
+    g = read("graph_learning/real_gaps.csv").query("gap == 'G = HGNN - HGNN-edge'").set_index("dataset")
     names = [d for d in read("graph_learning/real_datasets.csv")["dataset"] if d != "coauth-dblp"]
-    models = [("MLP", MID, "o", True), ("GCN", INK, "o", True), ("GCN-str", AMBER, "s", True), ("GCN-tri", TEAL, "^", False),
-              ("HGNN-edge", CORAL, "v", True), ("HGNN", TEAL, "D", True)]
+    g = g.loc[names].sort_values("mean", ascending=False)
     f1 = sel[sel["dataset"].isin(names)].groupby(["dataset", "model"])["test_macro_f1"].agg(["mean", "min", "max"])
-    fig, (a, b) = plt.subplots(1, 2, figsize=FULL, gridspec_kw={"width_ratios": [1.3, 1], "wspace": 0.3, "left": 0.16, "right": 0.99,
-                                                                  "top": 0.88, "bottom": 0.15})
-    for i, d in enumerate(names):
-        for j, (mod, c, mk, fill) in enumerate(models):
-            if (d, mod) not in f1.index:
-                continue
+    rec = read("graph_learning/real_recovery.csv").set_index("dataset").sort_values("recovery", ascending=False)
+    dg = read("graph_learning/real_diagnostics.csv", index_col=0).loc[names]
+    sp = read("graph_learning/real_spearman.csv").query("gap == 'G = HGNN - HGNN-edge' and metric == 'macro-F1 (primary)'").set_index("score")
+
+    # MODEL STYLE: grey reads the plain pairwise graph, ink the count-weighted pairwise graph, teal the triangles
+    style = {"GCN": (MID, "o", False), "HGNN-edge": (MID, "v", False), "GCN-tri": (TEAL, "^", True), "HGNN": (TEAL, "D", True),
+             "GCN-str": (INK, "s", True)}
+    # SCORE STYLE: two warm colours kept for the scores only
+    score = {"sS3": (CORAL, "o", "$\\log\\,s^S_3$"), "sH3": (AMBER, "P", "$\\log\\,s^H_3$")}
+
+    def short(d):
+        """Dataset name without the cont- prefix."""
+        return d.removeprefix("cont-")
+
+    def put(ax, x, y, mod, size=8, z=4):
+        """One model marker, open for the plain pairwise models."""
+        c, mk, fill = style[mod]
+        ax.plot(x, y, mk, color=c if fill else "white", markeredgecolor=c, markeredgewidth=1.8, markersize=size, zorder=z)
+
+    def key(ax, items, x=0.0):
+        """Legend row above an axis: (label, colour, marker, filled) entries."""
+        hs = [Line2D([], [], linestyle="", marker=mk, color=c if fill else "white", markeredgecolor=c, markeredgewidth=1.8,
+                     markersize=8, label=lab) for lab, c, mk, fill in items]
+        ax.legend(handles=hs, loc="lower left", bbox_to_anchor=(x, 1.0), ncol=len(hs), fontsize=12, handletextpad=0.1,
+                  columnspacing=0.7, borderaxespad=0.2)
+
+    W, H = FULL
+    box = lambda left, width: [left / W, 0.85 / H, width / W, 3.6 / H]
+    fig = plt.figure(figsize=FULL)
+    a = fig.add_axes(box(1.3, 2.15))
+    b = fig.add_axes(box(4.95, 1.7))
+    c = fig.add_axes(box(8.1, 2.75))
+
+    # PANEL A: HGNN-edge (open) to HGNN (filled), bars are the range over the 5 splits
+    for i, d in enumerate(g.index):
+        lo, hi = f1.loc[(d, "HGNN-edge"), "mean"], f1.loc[(d, "HGNN"), "mean"]
+        a.plot([lo, hi], [i, i], color=TEAL, linewidth=2, zorder=2)
+        for mod in ("HGNN-edge", "HGNN"):
             r = f1.loc[(d, mod)]
-            y = i + (j - 2.5) * 0.13
-            a.plot([r["min"], r["max"]], [y, y], color=c, linewidth=1.2, alpha=0.6, zorder=2)
-            a.plot(r["mean"], y, mk, color=c if fill else "white", markeredgecolor=c, markeredgewidth=1.6, markersize=6, zorder=3)
-    a.set_yticks(range(len(names)), names)
-    a.set_ylim(len(names) - 0.4, -0.6)
+            a.plot([r["min"], r["max"]], [i, i], color=style[mod][0], linewidth=5, alpha=0.22, solid_capstyle="butt", zorder=1)
+            put(a, r["mean"], i, mod, 8 if mod == "HGNN-edge" else 10, 5 if mod == "HGNN-edge" else 4)
+    a.set_yticks(range(len(g)), [short(d) for d in g.index])
+    a.set_ylim(len(g) - 0.5, -0.6)
     a.set_xlim(0, 1)
+    a.set_xticks([0, 0.5, 1], ["0", "0.5", "1"])
     a.tick_params(axis="y", length=0)
     a.spines["left"].set_visible(False)
     a.xaxis.grid(True)
     a.set_axisbelow(True)
-    a.set_xlabel("test macro-F1 (mean over 5 splits, bar = range)")
-    KEY_X = [-0.03, 0.105, 0.24, 0.44, 0.635, 0.915]
-    for k, (mod, c, mk, fill) in enumerate(models):
-        a.plot(0.01 + KEY_X[k], 1.06, mk, color=c if fill else "white", markeredgecolor=c, markeredgewidth=1.6, markersize=7,
-               transform=a.transAxes, clip_on=False)
-        a.text(0.03 + KEY_X[k], 1.06, mod, color=c, fontsize=12, fontweight="bold", va="center", transform=a.transAxes)
-    g = read("graph_learning/real_gaps.csv").query("gap == 'G = HGNN - HGNN-edge'").set_index("dataset").loc[names]
-    dg = read("graph_learning/real_diagnostics.csv", index_col=0).loc[names]
-    sp = read("graph_learning/real_spearman.csv").query("gap == 'G = HGNN - HGNN-edge' and metric == 'macro-F1 (primary)'").set_index("score")
-    for col, c, mk, lab in (("sS3", TEAL, "o", "$s^S_3$"), ("sH3", AMBER, "D", "$s^H_3$")):
-        x = np.log(dg[col])
-        b.scatter(x, g["mean"], s=70, color=c, marker=mk, edgecolor="white", linewidth=0.8, zorder=3)
-        if col == "sS3":
-            for d in ("cont-high-school", "cont-primary-school", "email-Enron"):
-                b.annotate(d, (x[d], g.loc[d, "mean"]), (-8, -3) if d != "email-Enron" else (8, 8), textcoords="offset points",
-                           ha="right" if d != "email-Enron" else "left", fontsize=11, color=TEAL)
-    b.axhline(0, color=INK, linewidth=0.8, zorder=1)
-    b.set_xlabel("log score")
-    b.set_ylabel("triangle gain $G$ = HGNN − HGNN-edge")
-    st.hgrid(b)
-    b.text(0.97, 0.36, f"vs log $s^S_3$: Spearman {sp.loc['sS3', 'spearman']:.2f}", transform=b.transAxes, va="top", ha="right", fontsize=13,
-           color=TEAL, fontweight="bold")
-    b.text(0.97, 0.28, f"vs log $s^H_3$: Spearman {sp.loc['sH3', 'spearman']:.2f}", transform=b.transAxes, va="top", ha="right", fontsize=13,
-           color=AMBER, fontweight="bold")
-    b.text(0.97, 0.2, "n = 8 datasets", transform=b.transAxes, va="top", ha="right", fontsize=12, color=MID)
+    a.set_xlabel("test macro-F1")
+    a.set_title("(a) Triangle gain", loc="left", x=-0.5, pad=34, fontsize=14, fontweight="bold")
+    key(a, [("HGNN-edge", *style["HGNN-edge"]), ("HGNN", *style["HGNN"])], x=-0.5)
+
+    # PANEL B: GCN is the reference, stems run from GCN to GCN-tri and GCN-str
+    rows = list(rec.index)
+    for i, d in enumerate(rows):
+        r = rec.loc[d]
+        for mod, dy in (("GCN", -0.25), ("GCN-tri", 0), ("GCN-str", 0.25)):
+            if mod != "GCN":
+                b.plot([r["GCN"], r[mod]], [i + dy] * 2, color=style[mod][0], linewidth=1.5, alpha=0.5, zorder=2)
+            put(b, r[mod], i + dy, mod, 7)
+        b.text(1.06, i, f"{r['recovery']:.2f}", transform=b.get_yaxis_transform(), ha="left", va="center", fontsize=13,
+               fontweight="bold")
+    b.text(1.06, -0.9, "recovery", transform=b.get_yaxis_transform(), ha="left", va="center", fontsize=12)
+    b.set_yticks(range(len(rows)), [short(d) for d in rows])
+    b.set_ylim(len(rows) - 0.5, -0.6)
+    b.set_xlim(0.1, 1)
+    b.set_xticks([0.2, 0.6, 1], ["0.2", "0.6", "1"])
+    b.tick_params(axis="y", length=0)
+    b.spines["left"].set_visible(False)
+    b.xaxis.grid(True)
+    b.set_axisbelow(True)
+    b.set_xlabel("test macro-F1")
+    b.set_title("(b) Pairwise counts", loc="left", x=-0.72, pad=34, fontsize=14, fontweight="bold")
+    key(b, [(m, *style[m]) for m in ("GCN", "GCN-tri", "GCN-str")], x=-0.72)
+
+    # PANEL C: both scores of a dataset at the height of its gain
+    GAP = 0.06
+    for d in names:
+        xs = [np.log(dg.loc[d, "sS3"]), np.log(dg.loc[d, "sH3"])]
+        c.plot(xs, [g.loc[d, "mean"]] * 2, color=LIGHT, linewidth=2, zorder=1)
+    for col, (col_c, mk, lab) in score.items():
+        c.scatter(np.log(dg.loc[g.index, col]), g["mean"], s=75, color=col_c, marker=mk, edgecolor="white", linewidth=0.8, zorder=3)
+    SIDE = {"email-Enron": ("right", 4), "cont-hospital": ("right", -3), "bills-house": ("right", 0), "cont-workplace-13": ("right", 4),
+            "bills-senate": ("above", 0), "cont-workplace-15": ("right", -3), "cont-primary-school": ("below", 0),
+            "cont-high-school": ("above", 0)}
+    for d, (side, dy) in SIDE.items():
+        xs = np.log(dg.loc[d, ["sS3", "sH3"]].astype(float))
+        y = g.loc[d, "mean"]
+        pos = {"right": ((xs.max(), y), (9, dy), "left", "center"), "above": ((xs.mean(), y), (0, 9), "center", "bottom"),
+               "below": ((xs.mean(), y), (0, -9), "center", "top")}[side]
+        c.annotate(short(d), pos[0], pos[1], textcoords="offset points", ha=pos[2], va=pos[3], fontsize=12)
+    c.axhline(0, color=INK, linewidth=0.8, zorder=0)
+    c.set_xlim(-0.4, 3.9)
+    c.set_ylim(-0.06, 0.8)
+    c.set_xlabel("log score")
+    c.set_ylabel("triangle gain $G$")
+    st.hgrid(c)
+    c.set_title("(c) Gain vs score", loc="left", x=-0.2, pad=34, fontsize=14, fontweight="bold")
+    key(c, [(lab, col_c, mk, True) for col_c, mk, lab in score.values()], x=-0.2)
+    c.text(0.6, 0.60, "Spearman with $G$, n = 8", transform=c.transAxes, ha="center", va="center", fontsize=12)
+    for col, x in zip(score, (0.4, 0.72)):
+        c.plot(x, 0.49, score[col][1], color=score[col][0], markersize=8, markeredgecolor="white", transform=c.transAxes)
+        c.text(x + 0.05, 0.49, f"{sp.loc[col, 'spearman']:.2f}", transform=c.transAxes, ha="left", va="center", fontsize=13,
+               fontweight="bold")
     st.save(fig, OUT, "gnn_real")
-    best = f1["mean"].unstack().loc[names]
-    note("gnn_real", "On dense contact networks the triangle gain G is large and tracks both scores; coauth-dblp is excluded (every model scores about 0.49).",
-         "mean macro-F1 (MLP / GCN / HGNN-edge / HGNN): " + "; ".join(
-             f"{d} {best.loc[d, 'MLP']:.2f} / {best.loc[d, 'GCN']:.2f} / {best.loc[d, 'HGNN-edge']:.2f} / {best.loc[d, 'HGNN']:.2f}" for d in names) + ".",
-         "GCN-str only on the five contact networks; GCN-tri − GCN gain on the contact networks: " + "; ".join(
-             f"{d} {f1.loc[(d, 'GCN-tri'), 'mean'] - f1.loc[(d, 'GCN'), 'mean']:+.2f}" for d in names if d.startswith("cont")) + ".",
-         "G per dataset: " + "; ".join(f"{d} {g.loc[d, 'mean']:+.3f}" for d in names) + " (results/graph_learning/real_gaps.csv).",
+    cap = lambda d, m: f"{f1.loc[(d, m), 'mean']:.2f} [{f1.loc[(d, m), 'min']:.2f}, {f1.loc[(d, m), 'max']:.2f}]"
+    note("gnn_real", "Triangles help on real data (a); a count-weighted pairwise graph recovers most of that help on the contact networks (b); "
+         "and the triangle gain tracks the naive score as well as the simplicial one (c). Dataset names are shown without the cont- prefix; "
+         "coauth-dblp is excluded (every model scores about 0.49).",
+         "(a) rows sorted by G = HGNN - HGNN-edge, open marker HGNN-edge, filled marker HGNN, mean test macro-F1 over 5 splits [min, max over the "
+         "splits, drawn as the faint bar]: " + "; ".join(
+             f"{d} {cap(d, 'HGNN-edge')} -> {cap(d, 'HGNN')}, G {g.loc[d, 'mean']:+.3f}" for d in g.index) +
+         " (results/graph_learning/real_selected.csv, real_gaps.csv).",
+         "(b) contact networks sorted by recovery, mean macro-F1 GCN / GCN-tri / GCN-str: " + "; ".join(
+             f"{d} {rec.loc[d, 'GCN']:.2f} / {rec.loc[d, 'GCN-tri']:.2f} / {rec.loc[d, 'GCN-str']:.2f}" for d in rec.index) +
+         ". Gain over GCN, GCN-tri / GCN-str: " + "; ".join(
+             f"{d} {rec.loc[d, 'gain_tri']:+.3f} / {rec.loc[d, 'gain_str']:+.3f}" for d in rec.index) +
+         ". Recovery = GCN-str gain / GCN-tri gain (the number at the right of each row): " + "; ".join(
+             f"{d} {rec.loc[d, 'recovery']:.2f}" for d in rec.index) +
+         ". GCN-str is above GCN-tri in workplace-13 and workplace-15, level in hospital and high-school, below in primary-school "
+         "(results/graph_learning/real_recovery.csv).",
+         "(c) G against log s^S_3 / log s^H_3, the two points of a dataset at the height of its G: " + "; ".join(
+             f"{d} G {g.loc[d, 'mean']:+.3f}, {np.log(dg.loc[d, 'sS3']):+.2f} / {np.log(dg.loc[d, 'sH3']):+.2f}" for d in g.index) +
+         " (results/graph_learning/real_gaps.csv, real_diagnostics.csv).",
          f"Spearman of G with log s^S_3: {sp.loc['sS3', 'spearman']:.3f} ({pfmt(sp.loc['sS3', 'p_descriptive_only'])}); with log s^H_3: "
          f"{sp.loc['sH3', 'spearman']:.3f} ({pfmt(sp.loc['sH3', 'p_descriptive_only'])}); n = 8, p-values descriptive only "
-         "(results/graph_learning/real_spearman.csv). Scores are those of the labelled classes used for classification "
-         "(results/graph_learning/real_diagnostics.csv), which differ from Table 1 for three datasets (e.g. cont-hospital s^S_3 "
-         f"{dg.loc['cont-hospital', 'sS3']:.2f} here).",
-         "sources: results/graph_learning/real_selected.csv, gaps.csv, diagnostics.csv, spearman.csv.")
+         "(results/graph_learning/real_spearman.csv). Scores are those of the labelled classes used for classification, which differ from "
+         f"Table 1 for three datasets (e.g. cont-hospital s^S_3 {dg.loc['cont-hospital', 'sS3']:.2f} here).",
+         "Colours: grey = plain pairwise graph (HGNN-edge, GCN), teal = triangles (HGNN, GCN-tri), dark = count-weighted pairwise graph (GCN-str); "
+         "coral = s^S_3 and amber = s^H_3, used for nothing else.")
 
 
 FIGURES = [network_hospital, concept_triangles, fig2_reproduced, parity_scores, fig4_fig6, verdict_map, forest_size3, false_alarms,
